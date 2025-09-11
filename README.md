@@ -9,21 +9,66 @@
 
 A ROS2 node that reads GPS data from MAVLink messages and publishes it as ROS2 NavSatFix messages. This allows integration of MAVLink-based flight controllers with ROS2 systems.
 
-## 🚀 Quick Start (One-Click Deployment)
+## ⚡ Complete Setup Instructions (READ THIS FIRST!)
 
+**Total Time: ~10 minutes**
+
+### Prerequisites (One-time setup)
+✅ Ubuntu 20.04/22.04 or Jetson with Ubuntu
+✅ Internet connection for Docker installation
+✅ Orange Cube connected via USB/Serial
+✅ Here3 GPS connected to Orange Cube CAN port
+✅ Mission Planner or QGroundControl installed (for parameter config)
+
+### Step-by-Step Instructions
+
+**Step 1: Clone and Deploy (5 minutes)**
 ```bash
-# Clone and deploy automatically
 git clone https://github.com/novitai/mavlink_gps_bridge.git
 cd mavlink_gps_bridge
 sudo ./deploy.sh
 ```
+The script will automatically:
+- Find your Orange Cube on any port
+- Install Docker if needed
+- Build and start the GPS bridge
+- Show success message when ready
 
-**⚠️ CRITICAL**: After deployment, configure your Orange Cube in Mission Planner:
-- Set `SR1_POSITION = 10` (or SR3_POSITION for ttyTHS1)
-- Set `SR1_RAW_SENS = 10`
-- Write parameters and reboot
+**Step 2: Configure Orange Cube (2 minutes) - DO NOT SKIP!**
+1. Open Mission Planner
+2. Connect to Orange Cube
+3. Go to Config/Tuning → Full Parameter List
+4. Set these parameters:
+   - `SR1_POSITION = 10`
+   - `SR1_RAW_SENS = 10`
+5. Click "Write Params"
+6. Reboot Orange Cube
 
-### Deployment Script Features
+**Step 3: Verify GPS Working (1 minute)**
+```bash
+# Check if GPS data is coming through
+docker exec mavlink-gps-production bash -c \
+  "source /opt/ros/humble/setup.bash && ros2 topic echo /gps/fix"
+```
+You should see GPS coordinates. If not, make sure:
+- Here3 has clear sky view (LED should be green)
+- Orange Cube parameters are set (Step 2)
+
+**Step 4: Access GPS Data**
+- **ROS2 Topic**: `/gps/fix` (sensor_msgs/NavSatFix)
+- **Foxglove Visualization**: http://YOUR-IP:8765
+- **Update Rate**: 10Hz
+
+🎉 **That's it! GPS bridge is running.**
+
+### If Something Goes Wrong
+- Run diagnostics: `sudo ./deploy.sh --diagnose`
+- Check [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
+- Most common issue: Forgot Step 2 (Orange Cube parameters)
+
+---
+
+## 🔧 Advanced Usage & Script Features
 
 The deployment script (`deploy.sh`) will:
 - 🔍 **Auto-detect Orange Cube** on any serial port (USB0, USB1, USB2, ACM0, THS1, etc.)
