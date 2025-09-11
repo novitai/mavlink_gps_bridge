@@ -9,6 +9,29 @@
 
 A ROS2 node that reads GPS data from MAVLink messages and publishes it as ROS2 NavSatFix messages. This allows integration of MAVLink-based flight controllers with ROS2 systems.
 
+## 🚀 Quick Start (One-Click Deployment)
+
+```bash
+# Clone and deploy automatically
+git clone https://github.com/novitai/mavlink_gps_bridge.git
+cd mavlink_gps_bridge
+sudo ./deploy.sh
+```
+
+**⚠️ CRITICAL**: After deployment, configure your Orange Cube in Mission Planner:
+- Set `SR1_POSITION = 10` (or SR3_POSITION for ttyTHS1)
+- Set `SR1_RAW_SENS = 10`
+- Write parameters and reboot
+
+The deployment script will:
+- Install Docker if needed
+- Build the ROS2 container
+- Auto-detect serial ports
+- Start the GPS bridge service
+- Enable Foxglove visualization
+
+For manual installation, see below. For issues, check [Troubleshooting Guide](docs/TROUBLESHOOTING.md).
+
 ## Features
 
 - Reads GPS data from MAVLink protocol (UDP, Serial, or TCP)
