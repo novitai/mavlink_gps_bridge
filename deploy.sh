@@ -26,45 +26,68 @@ if [ "$EUID" -ne 0 ]; then
     exit 1
 fi
 
+# Test if a port has MAVLink/Orange Cube
+test_mavlink_port() {
+    local port=$1
+    local baud=${2:-115200}
+    
+    # Try to get MAVLink heartbeat using Python (more reliable)
+    python3 -c "
+import sys
+try:
+    from pymavlink import mavutil
+    m = mavutil.mavlink_connection('$port', baud=$baud)
+    m.wait_heartbeat(timeout=2)
+    print('MAVLINK_FOUND')
+    sys.exit(0)
+except:
+    sys.exit(1)
+" 2>/dev/null
+    
+    return $?
+}
+
 # Detect serial port
 detect_serial_port() {
-    log_info "Detecting serial port..."
+    log_info "Detecting serial port with Orange Cube..."
     
-    # Check for Jetson native serial ports (THS0, THS1, etc.)
-    for port in /dev/ttyTHS*; do
+    # Collect all potential ports
+    local all_ports=""
+    for port in /dev/ttyTHS* /dev/ttyUSB* /dev/ttyACM*; do
         if [ -e "$port" ]; then
-            SERIAL_PORT="$port"
-            log_info "Found Jetson serial port: $SERIAL_PORT"
-            return 0
+            all_ports="$all_ports $port"
         fi
     done
     
-    # Check for USB serial ports (USB0, USB1, USB2, etc.)
-    for port in /dev/ttyUSB*; do
-        if [ -e "$port" ]; then
-            SERIAL_PORT="$port"
-            log_info "Found USB serial port: $SERIAL_PORT"
-            return 0
-        fi
+    if [ -z "$all_ports" ]; then
+        log_error "No serial ports found! Please connect Orange Cube."
+        exit 1
+    fi
+    
+    log_info "Found serial ports:$all_ports"
+    log_info "Testing each port for MAVLink/Orange Cube..."
+    
+    # Test each port for MAVLink
+    for port in $all_ports; do
+        log_info "Testing $port..."
+        
+        # Try common baud rates
+        for baud in 115200 57600 921600; do
+            if test_mavlink_port "$port" "$baud"; then
+                SERIAL_PORT="$port"
+                BAUD_RATE="$baud"
+                log_info "✓ Found Orange Cube on $SERIAL_PORT at $BAUD_RATE baud!"
+                return 0
+            fi
+        done
     done
     
-    # Check for ACM serial ports (ACM0, ACM1, ACM2, etc.)
-    for port in /dev/ttyACM*; do
-        if [ -e "$port" ]; then
-            SERIAL_PORT="$port"
-            log_info "Found ACM serial port: $SERIAL_PORT"
-            return 0
-        fi
-    done
-    
-    # If no ports found, show error
-    log_error "No serial port found! Please connect Orange Cube."
-    log_error "Searched for: /dev/ttyUSB*, /dev/ttyACM*, /dev/ttyTHS*"
-    log_warn "If Orange Cube is connected, try:"
-    log_warn "  1. Check USB cable"
-    log_warn "  2. Run: ls /dev/tty* | grep -E 'USB|ACM|THS'"
-    log_warn "  3. Specify port manually: SERIAL_PORT=/dev/ttyXXX ./deploy.sh"
-    exit 1
+    # If no MAVLink found, use first available port
+    log_warn "No Orange Cube detected on any port. Using first available port."
+    SERIAL_PORT=$(echo $all_ports | cut -d' ' -f1)
+    BAUD_RATE=115200
+    log_info "Using: $SERIAL_PORT at $BAUD_RATE baud"
+    log_warn "If this is wrong, specify manually: SERIAL_PORT=/dev/ttyXXX ./deploy.sh"
 }
 
 # Check Docker installation
