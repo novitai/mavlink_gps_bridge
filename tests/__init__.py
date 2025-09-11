@@ -1,0 +1,1 @@
+"""Tests for mavlink_gps_bridge package."""
