@@ -49,12 +49,7 @@ def generate_fake_gps(connection_string='udp:127.0.0.1:14550'):
                 epv=200,                            # VDOP * 100
                 vel=500,                            # Ground speed cm/s (5 m/s)
                 cog=int((t * 10) % 36000),          # Course over ground (rotating)
-                satellites_visible=12,               # Number of satellites
-                alt_ellipsoid=int(alt * 1000),     # Altitude above ellipsoid
-                h_acc=1000,                         # Position uncertainty mm
-                v_acc=1500,                         # Altitude uncertainty mm
-                vel_acc=100,                        # Speed uncertainty cm/s
-                hdg_acc=500                         # Heading uncertainty cdeg
+                satellites_visible=12                # Number of satellites
             )
             
             # Send GLOBAL_POSITION_INT message
