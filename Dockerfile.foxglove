@@ -1,0 +1,34 @@
+# Dockerfile with Foxglove Bridge support
+FROM ros:humble
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    python3-pip \
+    ros-humble-foxglove-bridge \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install pymavlink
+RUN pip3 install --no-cache-dir pymavlink
+
+# Copy package
+WORKDIR /ws
+COPY . src/mavlink_gps_bridge/
+
+# Build ROS2 package
+RUN . /opt/ros/humble/setup.sh && \
+    colcon build --packages-select mavlink_gps_bridge
+
+# Create launch script
+RUN echo '#!/bin/bash\n\
+source /opt/ros/humble/setup.bash\n\
+source /ws/install/setup.bash\n\
+ros2 launch mavlink_gps_bridge mavlink_gps.launch.py &\n\
+sleep 2\n\
+ros2 run foxglove_bridge foxglove_bridge --ros-args -p port:=8765\n\
+' > /start.sh && chmod +x /start.sh
+
+# Expose Foxglove WebSocket port
+EXPOSE 8765
+
+# Entry point
+CMD ["/start.sh"]
