@@ -1,0 +1,17 @@
+mavlink_gps_node:
+  ros__parameters:
+    # MAVLink connection string
+    # Examples:
+    # - UDP: 'udp:0.0.0.0:14550' (listen on all interfaces, port 14550)
+    # - Serial: 'serial:/dev/ttyUSB0:57600' (serial port with baud rate)
+    # - TCP: 'tcp:192.168.1.100:5760' (TCP connection)
+    connection_string: 'udp:0.0.0.0:14550'
+    
+    # Connection timeout in seconds
+    connection_timeout: 10.0
+    
+    # GPS publish rate in Hz
+    publish_rate: 10.0
+    
+    # Frame ID for GPS messages
+    frame_id: 'gps'
