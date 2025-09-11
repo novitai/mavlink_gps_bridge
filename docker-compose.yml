@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  mavlink-gps-bridge:
+    build: .
+    image: mavlink-gps-bridge:latest
+    container_name: mavlink-gps-bridge
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - CONNECTION_STRING=${CONNECTION_STRING:-udp:0.0.0.0:14550}
+    volumes:
+      - ./config:/ws/config:ro
+    command: >
+      ros2 launch mavlink_gps_bridge mavlink_gps.launch.py
+      connection_string:="${CONNECTION_STRING:-udp:0.0.0.0:14550}"
+      publish_rate:=${PUBLISH_RATE:-10.0}
+      frame_id:="${FRAME_ID:-gps}"
