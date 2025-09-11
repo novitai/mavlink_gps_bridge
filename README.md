@@ -1,5 +1,12 @@
 # MAVLink GPS Bridge for ROS2
 
+[![CI](https://github.com/Gozgur/mavlink_gps_bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Gozgur/mavlink_gps_bridge/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/Gozgur/mavlink_gps_bridge/branch/main/graph/badge.svg)](https://codecov.io/gh/Gozgur/mavlink_gps_bridge)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python](https://img.shields.io/badge/python-3.8%20%7C%203.9%20%7C%203.10%20%7C%203.11-blue)](https://www.python.org/)
+[![ROS2](https://img.shields.io/badge/ROS2-Humble%20%7C%20Iron-green)](https://docs.ros.org/)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+
 A ROS2 node that reads GPS data from MAVLink messages and publishes it as ROS2 NavSatFix messages. This allows integration of MAVLink-based flight controllers with ROS2 systems.
 
 ## Features
