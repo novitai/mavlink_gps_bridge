@@ -30,19 +30,41 @@ fi
 detect_serial_port() {
     log_info "Detecting serial port..."
     
-    if [ -e "/dev/ttyTHS1" ]; then
-        SERIAL_PORT="/dev/ttyTHS1"
-        log_info "Found Jetson serial port: $SERIAL_PORT"
-    elif [ -e "/dev/ttyUSB0" ]; then
-        SERIAL_PORT="/dev/ttyUSB0"
-        log_info "Found USB serial port: $SERIAL_PORT"
-    elif [ -e "/dev/ttyACM0" ]; then
-        SERIAL_PORT="/dev/ttyACM0"
-        log_info "Found ACM serial port: $SERIAL_PORT"
-    else
-        log_error "No serial port found! Please connect Orange Cube."
-        exit 1
-    fi
+    # Check for Jetson native serial ports (THS0, THS1, etc.)
+    for port in /dev/ttyTHS*; do
+        if [ -e "$port" ]; then
+            SERIAL_PORT="$port"
+            log_info "Found Jetson serial port: $SERIAL_PORT"
+            return 0
+        fi
+    done
+    
+    # Check for USB serial ports (USB0, USB1, USB2, etc.)
+    for port in /dev/ttyUSB*; do
+        if [ -e "$port" ]; then
+            SERIAL_PORT="$port"
+            log_info "Found USB serial port: $SERIAL_PORT"
+            return 0
+        fi
+    done
+    
+    # Check for ACM serial ports (ACM0, ACM1, ACM2, etc.)
+    for port in /dev/ttyACM*; do
+        if [ -e "$port" ]; then
+            SERIAL_PORT="$port"
+            log_info "Found ACM serial port: $SERIAL_PORT"
+            return 0
+        fi
+    done
+    
+    # If no ports found, show error
+    log_error "No serial port found! Please connect Orange Cube."
+    log_error "Searched for: /dev/ttyUSB*, /dev/ttyACM*, /dev/ttyTHS*"
+    log_warn "If Orange Cube is connected, try:"
+    log_warn "  1. Check USB cable"
+    log_warn "  2. Run: ls /dev/tty* | grep -E 'USB|ACM|THS'"
+    log_warn "  3. Specify port manually: SERIAL_PORT=/dev/ttyXXX ./deploy.sh"
+    exit 1
 }
 
 # Check Docker installation
@@ -229,7 +251,17 @@ case "${1:-deploy}" in
         ;;
     *)
         # Main deployment flow
-        detect_serial_port
+        # Allow manual override via environment variable
+        if [ -n "$SERIAL_PORT" ]; then
+            log_info "Using manually specified port: $SERIAL_PORT"
+            if [ ! -e "$SERIAL_PORT" ]; then
+                log_error "Specified port $SERIAL_PORT does not exist!"
+                exit 1
+            fi
+        else
+            detect_serial_port
+        fi
+        
         check_docker
         clone_repo
         build_docker
