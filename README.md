@@ -23,12 +23,35 @@ sudo ./deploy.sh
 - Set `SR1_RAW_SENS = 10`
 - Write parameters and reboot
 
-The deployment script will:
-- Install Docker if needed
-- Build the ROS2 container
-- Auto-detect serial ports
-- Start the GPS bridge service
-- Enable Foxglove visualization
+### Deployment Script Features
+
+The deployment script (`deploy.sh`) will:
+- 🔍 **Auto-detect Orange Cube** on any serial port (USB0, USB1, USB2, ACM0, THS1, etc.)
+- 🎯 **Test each port** for MAVLink heartbeat to find the correct device
+- 🔧 **Try multiple baud rates** (115200, 57600, 921600)
+- 🐳 **Install Docker** if not present
+- 📦 **Build and deploy** the ROS2 container
+- 🔄 **Auto-restart** on system reboot
+- 📊 **Enable Foxglove** visualization on port 8765
+
+### Advanced Usage
+
+```bash
+# Manual port selection (if auto-detect fails)
+SERIAL_PORT=/dev/ttyUSB2 sudo ./deploy.sh
+
+# Specify both port and baud rate
+SERIAL_PORT=/dev/ttyACM0 BAUD_RATE=57600 sudo ./deploy.sh
+
+# Diagnostic mode - check system status
+sudo ./deploy.sh --diagnose
+
+# Fix mode - restart with current settings
+sudo ./deploy.sh --fix
+
+# Uninstall completely
+sudo ./deploy.sh --uninstall
+```
 
 For manual installation, see below. For issues, check [Troubleshooting Guide](docs/TROUBLESHOOTING.md).
 

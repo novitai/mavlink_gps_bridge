@@ -8,6 +8,49 @@ sudo ./deploy.sh --diagnose
 
 ---
 
+## Deployment Script Issues
+
+### Script Can't Find Orange Cube
+The deployment script automatically tests all serial ports for MAVLink. If it fails:
+
+```bash
+# Method 1: Manually specify the port
+SERIAL_PORT=/dev/ttyUSB2 sudo ./deploy.sh
+
+# Method 2: Check which ports exist
+ls /dev/tty* | grep -E "USB|ACM|THS"
+
+# Method 3: Test ports manually
+python3 test_gps.py --port /dev/ttyUSB0 --baud 115200
+python3 test_gps.py --port /dev/ttyUSB1 --baud 115200
+python3 test_gps.py --port /dev/ttyUSB2 --baud 115200
+```
+
+### Wrong Baud Rate Detected
+```bash
+# Override both port and baud rate
+SERIAL_PORT=/dev/ttyUSB0 BAUD_RATE=57600 sudo ./deploy.sh
+
+# Common baud rates for Orange Cube:
+# 115200 (default), 57600 (older), 921600 (high-speed)
+```
+
+### Multiple Serial Devices Connected
+If you have multiple USB devices and the script picks the wrong one:
+
+```bash
+# List all USB devices to identify Orange Cube
+lsusb
+
+# Find which port is Orange Cube
+dmesg | grep tty
+
+# Deploy with specific port
+SERIAL_PORT=/dev/ttyUSB2 sudo ./deploy.sh
+```
+
+---
+
 ## Common Problems & Solutions
 
 ### 1. ❌ No GPS Data in ROS2
